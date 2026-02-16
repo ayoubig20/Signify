@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ML artifacts
+*.pth
+*.pt
+*.ckpt
+*.tflite
+*.onnx
+checkpoints/
+runs/
+logs/
+wandb/
+
+# Data
+data/raw/
+data/processed/
+*.zip
+*.tar.gz
+*.h5
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+*.apk
+*.aab
