@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.ImageFormat;
 import android.graphics.Rect;
 import android.graphics.YuvImage;
-import android.media.Image;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -22,14 +21,14 @@ import java.util.List;
  *
  * Collects frames from the camera preview, manages a frame buffer for
  * temporal sequence construction, and triggers model inference when
- * enough frames are collected.
+ * enough frames are collected. Supports a recording toggle.
  */
 public class CameraPreview implements ImageAnalysis.Analyzer {
 
     private static final String TAG = "CameraPreview";
     private static final int NUM_FRAMES = 16;
     private static final int TARGET_SIZE = 224;
-    private static final int FRAME_SKIP = 2;  // Process every Nth frame
+    private static final int FRAME_SKIP = 2;
 
     private final ModelInference modelInference;
     private final PerformanceMonitor performanceMonitor;
@@ -37,6 +36,7 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
 
     private ResultCallback resultCallback;
     private int frameCount = 0;
+    private volatile boolean isRecording = false;
 
     // ImageNet normalization constants
     private static final float[] MEAN = {0.485f, 0.456f, 0.406f};
@@ -59,26 +59,38 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
         this.resultCallback = callback;
     }
 
+    /**
+     * Enable or disable frame collection for inference.
+     */
+    public void setRecording(boolean recording) {
+        this.isRecording = recording;
+        if (!recording) {
+            synchronized (frameBuffer) {
+                frameBuffer.clear();
+            }
+        }
+    }
+
     @Override
     public void analyze(@NonNull ImageProxy image) {
         frameCount++;
 
-        // Skip frames for performance (process every Nth frame)
-        if (frameCount % FRAME_SKIP != 0) {
+        // Only collect frames when recording is active
+        if (!isRecording || frameCount % FRAME_SKIP != 0) {
             image.close();
             return;
         }
 
         try {
-            // Convert ImageProxy to normalized float array
             float[] processedFrame = preprocessFrame(image);
             if (processedFrame != null) {
-                frameBuffer.add(processedFrame);
-            }
+                synchronized (frameBuffer) {
+                    frameBuffer.add(processedFrame);
 
-            // Run inference when we have enough frames
-            if (frameBuffer.size() >= NUM_FRAMES) {
-                runInference();
+                    if (frameBuffer.size() >= NUM_FRAMES) {
+                        runInference();
+                    }
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "Frame analysis error", e);
@@ -92,10 +104,8 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
             Bitmap bitmap = imageToBitmap(image);
             if (bitmap == null) return null;
 
-            // Resize to target size
             Bitmap resized = Bitmap.createScaledBitmap(bitmap, TARGET_SIZE, TARGET_SIZE, true);
 
-            // Convert to normalized float array (C, H, W) format
             float[] result = new float[3 * TARGET_SIZE * TARGET_SIZE];
             int[] pixels = new int[TARGET_SIZE * TARGET_SIZE];
             resized.getPixels(pixels, 0, TARGET_SIZE, 0, 0, TARGET_SIZE, TARGET_SIZE);
@@ -106,10 +116,9 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
                 float g = ((pixel >> 8) & 0xFF) / 255.0f;
                 float b = (pixel & 0xFF) / 255.0f;
 
-                // Apply ImageNet normalization
-                result[i] = (r - MEAN[0]) / STD[0];                               // R channel
-                result[TARGET_SIZE * TARGET_SIZE + i] = (g - MEAN[1]) / STD[1];    // G channel
-                result[2 * TARGET_SIZE * TARGET_SIZE + i] = (b - MEAN[2]) / STD[2]; // B channel
+                result[i] = (r - MEAN[0]) / STD[0];
+                result[TARGET_SIZE * TARGET_SIZE + i] = (g - MEAN[1]) / STD[1];
+                result[2 * TARGET_SIZE * TARGET_SIZE + i] = (b - MEAN[2]) / STD[2];
             }
 
             if (!bitmap.isRecycled()) bitmap.recycle();
@@ -160,12 +169,12 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
             frameBuffer.subList(frameBuffer.size() - NUM_FRAMES, frameBuffer.size())
         );
 
-        // Clear old frames, keep some for overlap
+        // Keep overlap frames
         while (frameBuffer.size() > NUM_FRAMES / 2) {
             frameBuffer.remove(0);
         }
 
-        // Flatten to model input format: (1, T, C, H, W)
+        // Flatten to model input format
         int frameSize = 3 * TARGET_SIZE * TARGET_SIZE;
         float[] modelInput = new float[NUM_FRAMES * frameSize];
 
@@ -173,7 +182,6 @@ public class CameraPreview implements ImageAnalysis.Analyzer {
             System.arraycopy(inputFrames.get(t), 0, modelInput, t * frameSize, frameSize);
         }
 
-        // Run inference
         long startTime = System.currentTimeMillis();
         ModelInference.InferenceResult result = modelInference.runInference(modelInput);
         long latency = System.currentTimeMillis() - startTime;

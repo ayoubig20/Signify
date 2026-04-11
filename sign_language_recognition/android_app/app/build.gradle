@@ -32,9 +32,12 @@ android {
 }
 
 dependencies {
+    // AndroidX Core
     implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
 
     // CameraX
     def camerax_version = "1.3.0"
@@ -48,6 +51,9 @@ dependencies {
     implementation 'org.tensorflow:tensorflow-lite-gpu:2.14.0'
     implementation 'org.tensorflow:tensorflow-lite-support:0.4.4'
 
-    // NNAPI Delegate
+    // NNAPI / GPU Delegate
     implementation 'org.tensorflow:tensorflow-lite-gpu-delegate-plugin:0.4.4'
+
+    // Guava for ListenableFuture
+    implementation 'com.google.guava:guava:32.1.3-android'
 }

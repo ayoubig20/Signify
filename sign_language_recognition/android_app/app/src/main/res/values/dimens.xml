@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_margin">24dp</dimen>
+    <dimen name="card_margin">16dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="input_margin_vertical">8dp</dimen>
+
+    <dimen name="text_title">28sp</dimen>
+    <dimen name="text_heading">22sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
+
+    <dimen name="button_height">56dp</dimen>
+    <dimen name="icon_size">24dp</dimen>
+    <dimen name="avatar_size">48dp</dimen>
+
+    <dimen name="record_button_size">72dp</dimen>
+    <dimen name="record_button_inner">56dp</dimen>
+
+    <dimen name="bottom_nav_height">64dp</dimen>
+    <dimen name="translation_panel_min_height">200dp</dimen>
+</resources>

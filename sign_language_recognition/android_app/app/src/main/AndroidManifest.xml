@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.signlanguage">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="true" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Signify"
+        tools:targetApi="31">
+
+        <!-- Splash / Login -->
+        <activity
+            android:name=".auth.LoginActivity"
+            android:theme="@style/Theme.Signify.Auth"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Register -->
+        <activity
+            android:name=".auth.RegisterActivity"
+            android:theme="@style/Theme.Signify.Auth" />
+
+        <!-- Home Dashboard -->
+        <activity
+            android:name=".ui.HomeActivity"
+            android:theme="@style/Theme.Signify" />
+
+        <!-- Translation Camera -->
+        <activity
+            android:name=".ui.TranslateActivity"
+            android:theme="@style/Theme.Signify.Camera"
+            android:screenOrientation="portrait" />
+
+        <!-- History -->
+        <activity
+            android:name=".ui.HistoryActivity"
+            android:theme="@style/Theme.Signify" />
+
+        <!-- Settings -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:theme="@style/Theme.Signify" />
+
+    </application>
+</manifest>
